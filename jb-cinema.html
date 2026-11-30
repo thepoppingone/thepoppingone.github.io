@@ -38,6 +38,11 @@
 			}
 			.movie-list img { width: 42px; height: 60px; object-fit: cover; flex-shrink: 0; background: #f2f2f2; }
 			.movie-list .meta { color: #999; font-size: 0.85em; display: block; line-height: 1.4em; }
+			.movie-list .synopsis {
+				color: #777; font-size: 0.85em; line-height: 1.4em; margin-top: 0.2em;
+				display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+			}
+			#movieSynopsis { color: #777; }
 			.cinema-card h4 { margin-bottom: 0.25em; }
 			.cinema-card .dist { color: #999; font-size: 0.85em; margin-bottom: 0.75em; }
 			.cinema-card .dist strong { color: #4acaa8; }
@@ -81,6 +86,7 @@
 							<li><a href="#" class="button small" id="backButton">&larr; All movies</a></li>
 						</ul>
 						<h3 id="movieTitle"></h3>
+						<p id="movieSynopsis"></p>
 						<p style="margin-bottom: 0.5em;"><small style="color: #999;">Sort cinemas by distance from:</small></p>
 						<ul class="actions sort-picker" id="sortPicker"></ul>
 						<div id="cinemaList"></div>
@@ -143,7 +149,7 @@
 				var CHECKPOINTS = { woodlands: 'Woodlands', second: '2nd Link' };
 				var DAY_LABELS = ['Today', 'Tomorrow'];
 
-				var movies = {};      // normalized title -> { title, poster, info, shows: { cinemaId: [show] } }
+				var movies = {};      // normalized title -> { title, poster, info, synopsis, shows: { cinemaId: [show] } }
 				var selectedDate = null;
 				var selectedMovie = null;
 				var sortBy = readSetting('jbCinemaSortBy', 'woodlands');
@@ -179,14 +185,22 @@
 						.trim();
 				}
 
-				function addShow(title, poster, info, cinemaId, show) {
+				// TGV synopses are HTML snippets; keep only the text, with a space where block tags break lines
+				function htmlToText(html) {
+					if (!html) return '';
+					html = html.replace(/<br\s*\/?>|<\/(h\d|div|p|li)>/gi, ' ');
+					return (new DOMParser().parseFromString(html, 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim();
+				}
+
+				function addShow(title, poster, info, synopsis, cinemaId, show) {
 					var key = normalizeTitle(title) || title;
 					var movie = movies[key];
 					if (!movie) {
-						movie = movies[key] = { title: title.trim(), poster: poster, info: info, shows: {} };
+						movie = movies[key] = { title: title.trim(), poster: poster, info: info, synopsis: synopsis, shows: {} };
 					}
 					if (!movie.poster && poster) movie.poster = poster;
 					if (!movie.info && info) movie.info = info;
+					if (!movie.synopsis && synopsis) movie.synopsis = synopsis;
 					(movie.shows[cinemaId] = movie.shows[cinemaId] || []).push(show);
 				}
 
@@ -210,7 +224,7 @@
 									var shows = child.getElementsByTagName('show');
 									for (var k = 0; k < shows.length; k++) {
 										var time = shows[k].getAttribute('time');
-										addShow(title, child.getAttribute('thumb_small'), info, cinema.id, {
+										addShow(title, child.getAttribute('thumb_small'), info, '', cinema.id, {
 											id: 'gsc-' + cinema.code + '-' + shows[k].getAttribute('id'),
 											start: new Date(shows[k].getAttribute('date') + 'T' + time.slice(0, 2) + ':' + time.slice(2) + ':00'),
 											format: formatMatch ? formatMatch[1] : (shows[k].getAttribute('type') === '2D' ? '' : shows[k].getAttribute('type')),
@@ -244,7 +258,8 @@
 								details[movie.recid] = {
 									name: movie.name,
 									poster: poster ? poster.extdata.fileinfo.fileurl : null,
-									info: [movieinfo.lang, movieinfo.rating && 'Rated ' + movieinfo.rating].filter(Boolean).join(' · ')
+									info: [movieinfo.lang, movieinfo.rating && 'Rated ' + movieinfo.rating].filter(Boolean).join(' · '),
+									synopsis: htmlToText(movieinfo.synopsis)
 								};
 							});
 							(data.results.businessday.cinemas || []).forEach(function(c) {
@@ -253,7 +268,7 @@
 									if (!detail) return;
 									movie.experiences.forEach(function(exp) {
 										exp.sessions.forEach(function(session) {
-											addShow(detail.name, detail.poster, detail.info, cinema.id, {
+											addShow(detail.name, detail.poster, detail.info, detail.synopsis, cinema.id, {
 												id: 'tgv-' + cinema.code + '-' + session.sessionid,
 												start: new Date(session.showtimemy),
 												format: exp.experience === 'deluxe' ? '' : exp.experience.replace(/-/g, ' ').toUpperCase(),
@@ -333,6 +348,7 @@
 							'<span>' + escapeHtml(movie.title) +
 							'<span class="meta">' + (movie.info ? escapeHtml(movie.info) + '<br />' : '') +
 							cinemaCount + (cinemaCount === 1 ? ' cinema' : ' cinemas') + ' · ' + countShows(movie) + ' showtimes</span>' +
+							(movie.synopsis ? '<span class="synopsis">' + escapeHtml(movie.synopsis) + '</span>' : '') +
 							'</span></a></li>';
 					}).join('') || '<li style="color: #999;">No movies found.</li>';
 				}
@@ -351,6 +367,9 @@
 				function renderShowtimes() {
 					var movie = movies[selectedMovie];
 					document.getElementById('movieTitle').textContent = movie.title;
+					var synopsis = document.getElementById('movieSynopsis');
+					synopsis.textContent = movie.synopsis || '';
+					synopsis.style.display = movie.synopsis ? 'block' : 'none';
 
 					document.getElementById('sortPicker').innerHTML = Object.keys(CHECKPOINTS).map(function(key) {
 						return '<li><a href="#" class="button small' + (key === sortBy ? ' special' : '') +
