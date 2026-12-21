@@ -1,0 +1,891 @@
+<!DOCTYPE HTML>
+<!--
+	Strata by HTML5 UP
+	html5up.net | @ajlkn
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+-->
+<html>
+	<head>
+		<title>EV Charging - Singapore vs Malaysia</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<!--[if lte IE 8]><script src="assets/js/ie/html5shiv.js"></script><![endif]-->
+		<link rel="stylesheet" href="assets/css/main.css" />
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+		<link rel="shortcut icon" type="image/png" href="images/favicon.png"/>
+		<!--[if lte IE 8]><link rel="stylesheet" href="assets/css/ie8.css" /><![endif]-->
+		<style>
+			.trend-chart { position: relative; margin-bottom: 1em; }
+			.trend-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+			.trend-chart .grid { stroke: #eee; stroke-width: 1; }
+			.trend-chart .axis-label { fill: #999; font-size: 12px; }
+			.trend-chart .end-label { fill: #555; font-size: 12px; }
+			.trend-chart .crosshair { stroke: #ccc; stroke-width: 1; }
+			.trend-legend { margin-bottom: 0.5em; font-size: 0.9em; color: #555; }
+			.trend-legend span { display: inline-block; margin-right: 1.25em; white-space: nowrap; }
+			.trend-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 0.4em; }
+			.trend-legend i.dot { width: 10px; height: 10px; border-radius: 50%; }
+			.trend-tooltip {
+				position: absolute;
+				top: 0;
+				pointer-events: none;
+				background: #fff;
+				border: solid 1px #ddd;
+				border-radius: 0.35em;
+				box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+				padding: 0.5em 0.75em;
+				font-size: 0.8em;
+				line-height: 1.6em;
+				color: #555;
+				white-space: nowrap;
+				z-index: 1;
+			}
+			.trend-tooltip i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 0.4em; }
+			#operatorTable td, #operatorTable th, #calcTable td { white-space: nowrap; }
+			.flag { display: inline-block; min-width: 2.2em; font-size: 0.75em; font-weight: bold; color: #fff; text-align: center; border-radius: 0.3em; padding: 0 0.3em; margin-right: 0.4em; }
+			.flag.sg { background: #2a78d6; }
+			.flag.my { background: #eb6834; }
+			#chargerMap { height: 460px; border-radius: 0.35em; border: solid 1px #ddd; margin-bottom: 0.75em; z-index: 0; }
+			#chargerMap img { max-width: none; }
+			#chargerMap .leaflet-popup-content { font-size: 0.85em; line-height: 1.6em; color: #555; }
+			#chargerMap .leaflet-popup-content strong { color: #333; }
+			.map-actions { margin-bottom: 0.75em; }
+			.map-actions .button { margin: 0 0.5em 0.5em 0; }
+		</style>
+	</head>
+	<body id="top">
+
+		<!-- Header -->
+			<header id="header">
+				<div class="inner">
+					<a href="index.html" class="image avatar"><img src="images/avatar.png" alt="" /></a>
+					<h1><strong>EV Charging</strong><br />
+					Singapore vs Malaysia<br />
+					public charging prices<br />
+					per kWh, side by side</h1>
+				</div>
+			</header>
+
+		<!-- Main -->
+			<div id="main">
+				<section id="prices">
+					<div class="box" id="priceBanner">
+						<p style="margin-bottom: 0.5em;">
+							<strong>DC fast charging:</strong><br />
+							<span class="flag sg">SG</span>median <span id="sgDc"></span><br />
+							<span class="flag my">MY</span>typical <span id="myDc"></span> <span id="myDcSgd" style="color: #4acaa8;"></span><br />
+							<small id="dcVerdict" style="color: #999;"></small>
+						</p>
+						<hr style="margin: 0.75em 0;" />
+						<p style="margin-bottom: 0.5em;">
+							<strong>AC charging:</strong><br />
+							<span class="flag sg">SG</span>median <span id="sgAc"></span><br />
+							<span class="flag my">MY</span>typical <span id="myAc"></span> <span id="myAcSgd" style="color: #4acaa8;"></span>
+						</p>
+						<hr style="margin: 0.75em 0;" />
+						<p style="margin-bottom: 0;">
+							<strong>Home charging:</strong><br />
+							<span class="flag sg">SG</span>SP tariff <span id="sgHome"></span><br />
+							<span class="flag my">MY</span>TNB tariff <span id="myHome"></span> <span id="myHomeSgd" style="color: #4acaa8;"></span><br />
+							<small id="fxInfo" style="color: #999;">loading exchange rate&hellip;</small>
+						</p>
+					</div>
+				</section>
+
+				<section id="operators">
+					<h3>Rates by operator (S$ per kWh)</h3>
+					<div class="table-wrapper">
+						<table id="operatorTable">
+							<thead>
+								<tr><th>Operator</th><th>AC</th><th>DC fast</th></tr>
+							</thead>
+							<tbody></tbody>
+						</table>
+					</div>
+					<p><small style="color: #999;" id="operatorNote"></small></p>
+				</section>
+
+				<section id="one">
+					<header class="major">
+						<h2>Charging Cost Calculator</h2>
+					</header>
+					<p>Set up for a Leapmotor B10 (67.1 kWh LFP battery, up to 168 kW DC and 11 kW AC). Enter your charge window to compare what the same top-up costs at each network in Singapore and Malaysia, and roughly how long it takes.</p>
+
+					<form id="chargeForm" onsubmit="calculateCharge(event)">
+						<div class="row uniform">
+							<div class="12u$">
+								<label for="batterySize">Usable Battery Size (kWh)</label>
+								<input type="number" id="batterySize" name="batterySize" step="0.1" min="1" required placeholder="e.g., 67.1" value="67.1" />
+							</div>
+
+							<div class="6u 12u$(xsmall)">
+								<label for="fromPct">Charge From (%)</label>
+								<input type="number" id="fromPct" name="fromPct" step="1" min="0" max="100" required value="20" />
+							</div>
+
+							<div class="6u$ 12u$(xsmall)">
+								<label for="toPct">Charge To (%)</label>
+								<input type="number" id="toPct" name="toPct" step="1" min="0" max="100" required value="80" />
+							</div>
+
+							<div class="12u$">
+								<label for="chargerType">Charger</label>
+								<div class="select-wrapper">
+									<select id="chargerType" name="chargerType">
+										<option value="dc">DC fast</option>
+										<option value="ac">AC</option>
+									</select>
+								</div>
+							</div>
+
+							<div class="12u$">
+								<ul class="actions">
+									<li><input type="submit" value="Calculate" class="special" /></li>
+									<li><input type="reset" value="Reset" /></li>
+								</ul>
+							</div>
+						</div>
+					</form>
+
+					<div id="result" style="display: none;" class="box">
+						<h3>Result</h3>
+						<p><strong>Energy to add:</strong></p>
+						<h2 id="resultValue" style="color: #4acaa8; font-size: 3em; margin: 0.5em 0;">0 kWh</h2>
+						<p id="resultDetails"></p>
+						<div class="table-wrapper">
+							<table id="calcTable">
+								<thead>
+									<tr><th>Network</th><th>Rate</th><th>Cost</th></tr>
+								</thead>
+								<tbody></tbody>
+							</table>
+						</div>
+						<p style="margin-bottom: 0;"><small style="color: #999;">Uses each network's typical rate. Sessions bill the energy leaving the charger, so expect to pay for a few percent more than the battery gains (more on AC). Idle and parking fees are not included.</small></p>
+					</div>
+				</section>
+
+				<section id="history">
+					<h3>Price history (S$ per kWh)</h3>
+					<div class="trend-legend" id="historyLegend"></div>
+					<div class="trend-chart" id="historyChart"><p id="historyStatus" style="color: #999;">loading&hellip;</p></div>
+					<p><small style="color: #999;">Malaysian rates are converted at each week's SGD/MYR rate, so their lines move with the ringgit even when the RM price is unchanged. The SG household tariff is SP Group's regulated rate incl. GST, revised quarterly. SG public operators don't publish rate histories, so the SG public line joins the two official median readings.</small></p>
+
+					<h4>Price changes</h4>
+					<div class="table-wrapper">
+						<table id="changeTable">
+							<thead>
+								<tr><th>Date</th><th>Change</th></tr>
+							</thead>
+							<tbody></tbody>
+						</table>
+					</div>
+				</section>
+
+				<section id="map">
+					<h3>Charger map</h3>
+					<div class="trend-legend" id="mapLegend"></div>
+					<div class="map-actions">
+						<a href="#map" class="button small" id="viewSgJb">Singapore + JB</a>
+						<a href="#map" class="button small" id="viewPeninsula">Peninsular Malaysia</a>
+					</div>
+					<div id="chargerMap"></div>
+					<p id="mapStatus" style="color: #999;">Loading chargers from OpenStreetMap&hellip; this can take up to a minute.</p>
+					<p><small style="color: #999;">Locations are community-mapped on <a target="_blank" href="https://www.openstreetmap.org/">OpenStreetMap</a> and don't include every charger. For live availability, use the operator apps or <a target="_blank" href="https://evolt.sg/">evolt.sg</a> (Singapore, all LTA-registered chargers) and <a target="_blank" href="https://www.plugshare.com/">PlugShare</a> (Malaysia).</small></p>
+				</section>
+
+				<section id="two">
+					<h2>Back to Home</h2>
+					<ul class="actions">
+						<li><a href="index.html" class="button">Return to Homepage</a></li>
+					</ul>
+				</section>
+			</div>
+
+		<!-- Footer -->
+			<footer id="footer">
+				<div class="inner">
+					<ul class="icons">
+						<li><a target="_blank" href="https://twitter.com/pohpengone" class="icon fa-twitter"><span class="label">Twitter</span></a></li>
+						<li><a target="_blank" href="https://github.com/thepoppingoe" class="icon fa-github"><span class="label">Github</span></a></li>
+						<li><a target="_blank" href="https://500px.com/wangpp1" class="icon fa-500px"><span class="label">Dribbble</span></a></li>
+						<li><a target="_blank" href="https://instagram.com/thePoppingOne" class="icon fa-instagram"><span class="label">Email</span></a></li>
+						<li><a target="_blank" href="https://sg.linkedin.com/in/pohpeng" class="icon fa-linkedin"><span class="label">LinkedIn</span></a>
+						<li><a target="_blank" href="https://wangpp.medium.com/" class="fa-brands fa-medium"><span class="label">Medium</span></a>
+					 </li>
+					</ul>
+					<ul class="copyright">
+						<li>&copy; thepoppingone</li><li>Design: <a href="http://html5up.net">HTML5 UP</a></li>
+					</ul>
+				</div>
+			</footer>
+
+		<!-- Scripts -->
+			<script src="assets/js/jquery.min.js"></script>
+			<script src="assets/js/jquery.poptrox.min.js"></script>
+			<script src="assets/js/skel.min.js"></script>
+			<script src="assets/js/util.js"></script>
+			<!--[if lte IE 8]><script src="assets/js/ie/respond.min.js"></script><![endif]-->
+			<script src="assets/js/main.js"></script>
+			<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+			<script>
+				// Public charging rates per kWh as [cheapest, typical, dearest], in local currency.
+				// SG: what each operator reports to LTA DataMall (incl. GST), via sgchargers.com on 21 Dec 2026.
+				// MY: operator apps and announcements, compiled by misslobang.my (Oct–Nov 2026) and news reports.
+				// These are snapshots, not live feeds: no operator publishes a CORS-friendly price API.
+				var OPERATORS = [
+					{ name: 'SP Mobility', country: 'SG', ac: [0.56, 0.70, 0.95], dc: [0.56, 0.95, 0.95], match: /sp mobility|singapore power|sp group|^sp$/i },
+					{ name: 'Charge+', country: 'SG', ac: [0.45, 0.65, 0.77], dc: [0.65, 0.75, 0.87], match: /charge\s*\+|charge ?plus/i },
+					{ name: 'CDG ENGIE', country: 'SG', ac: [0.49, 0.70, 0.70], dc: [0.49, 0.76, 0.78], match: /cdg|comfort ?delgro/i },
+					{ name: 'Shell Recharge', country: 'SG', ac: [0.66, 0.72, 0.92], dc: [0.68, 0.86, 0.92], match: /shell|greenlots/i },
+					{ name: 'ChargEco (Strides YTL)', country: 'SG', ac: [0.70, 0.70, 0.76], dc: [0.81, 0.86, 0.86], match: /chargeco|strides/i },
+					{ name: 'Volt', country: 'SG', ac: [0.48, 0.67, 0.70], dc: [0.48, 0.70, 0.75], match: /\bvolt\b/i },
+					{ name: 'Tesla', country: 'SG', ac: [0.73, 0.73, 0.73], dc: [0.85, 0.90, 0.91], match: /tesla/i },
+					{ name: 'Gentari', country: 'MY', ac: [1.00, 1.15, 1.15], dc: [1.40, 1.60, 1.80], match: /gentari/i },
+					{ name: 'ChargEV', country: 'MY', ac: [1.00, 1.00, 1.00], dc: [1.40, 1.60, 1.60], match: /chargev/i },
+					{ name: 'JomCharge', country: 'MY', ac: [1.10, 1.10, 1.10], dc: [1.20, 1.40, 1.50], match: /jomcharge|ev ?connection/i },
+					{ name: 'TNB Electron', country: 'MY', ac: [1.00, 1.00, 1.00], dc: [1.50, 1.50, 1.80], match: /tnb|electron/i },
+					{ name: 'ChargeSini', country: 'MY', ac: null, dc: [1.19, 1.29, 1.29], match: /chargesini/i },
+					{ name: 'DC Handal', country: 'MY', ac: null, dc: [0.90, 1.20, 1.50], approx: true, match: /handal/i },
+					{ name: 'Tesla (non-Tesla cars)', country: 'MY', ac: [0.88, 0.88, 0.88], dc: [1.80, 1.80, 1.80], match: /tesla/i }
+				];
+
+				// Headline figures. SG medians are across every LTA-registered public point (sgchargers.com,
+				// 21 Dec 2026). MY has no official median, so use the most common published rate (Gentari
+				// destination DC / ChargEV DC, and ChargEV / TNB Electron AC).
+				var HEADLINE = {
+					SG: { dc: 0.80, ac: 0.70, home: 0.3116 },
+					MY: { dc: 1.60, ac: 1.00, home: 0.4443 }
+				};
+				// Leapmotor B10 as sold in Singapore (Cycle & Carriage, Sep 2026): 67.1 kWh LFP pack, 11 kW onboard AC,
+				// 168 kW peak DC. Leapmotor quotes 30–80% in 19 minutes, which averages ~106 kW across that window.
+				var VEHICLE = {
+					name: 'Leapmotor B10',
+					maxAcKw: 11,
+					maxDcKw: 168,
+					avgDcKw: 67.1 * 0.5 / (19 / 60)
+				};
+				var FALLBACK_MYR_PER_SGD = 3.21;
+				var myrPerSgd = FALLBACK_MYR_PER_SGD;
+
+				function toSgd(country, price) {
+					return country === 'MY' ? price / myrPerSgd : price;
+				}
+
+				function money(value) {
+					return value == null ? '–' : 'S$' + value.toFixed(2);
+				}
+
+				function rm(value) {
+					return 'RM' + value.toFixed(2);
+				}
+
+				function localPrice(country, price) {
+					return country === 'MY' ? rm(price) : money(price);
+				}
+
+				function flag(country) {
+					return '<span class="flag ' + country.toLowerCase() + '">' + country + '</span>';
+				}
+
+				function escapeHtml(text) {
+					return String(text).replace(/[&<>"']/g, function(c) {
+						return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+					});
+				}
+
+				function formatShortDate(dateString) {
+					return new Date(dateString).toLocaleDateString('en-SG', { day: 'numeric', month: 'short' });
+				}
+
+				function formatLongDate(dateString) {
+					return new Date(dateString + 'T00:00:00').toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' });
+				}
+
+				function renderBanner() {
+					var sg = HEADLINE.SG, my = HEADLINE.MY;
+					document.getElementById('sgDc').textContent = money(sg.dc) + '/kWh';
+					document.getElementById('myDc').textContent = rm(my.dc) + '/kWh';
+					document.getElementById('myDcSgd').textContent = '≈ ' + money(toSgd('MY', my.dc)) + '/kWh';
+					document.getElementById('sgAc').textContent = money(sg.ac) + '/kWh';
+					document.getElementById('myAc').textContent = rm(my.ac) + '/kWh';
+					document.getElementById('myAcSgd').textContent = '≈ ' + money(toSgd('MY', my.ac)) + '/kWh';
+					document.getElementById('sgHome').textContent = money(sg.home) + '/kWh';
+					document.getElementById('myHome').textContent = rm(my.home) + '/kWh';
+					document.getElementById('myHomeSgd').textContent = '≈ ' + money(toSgd('MY', my.home)) + '/kWh';
+
+					var gap = sg.dc - toSgd('MY', my.dc);
+					document.getElementById('dcVerdict').textContent = gap >= 0
+						? 'DC fast charging in Malaysia is ' + money(gap) + '/kWh (' + Math.round(gap / sg.dc * 100) + '%) cheaper'
+						: 'DC fast charging in Singapore is ' + money(-gap) + '/kWh cheaper';
+				}
+
+				function rangeText(country, range, approx) {
+					if (!range) return '–';
+					var typical = money(toSgd(country, range[1]));
+					var spread = range[0] === range[2] ? '' :
+						'<br /><small style="color: #999;">' + localPrice(country, range[0]) + '–' + localPrice(country, range[2]).replace(/^RM|^S\$/, '') + '</small>';
+					var local = country === 'MY' && range[0] === range[2] ? '<br /><small style="color: #999;">' + rm(range[1]) + '</small>' : '';
+					return (approx ? '~' : '') + typical + local + spread;
+				}
+
+				function renderOperators() {
+					var rows = OPERATORS.slice().sort(function(a, b) {
+						return toSgd(a.country, a.dc[1]) - toSgd(b.country, b.dc[1]);
+					});
+					document.querySelector('#operatorTable tbody').innerHTML = rows.map(function(op) {
+						return '<tr><td>' + flag(op.country) + op.name + '</td>' +
+							'<td>' + rangeText(op.country, op.ac) + '</td>' +
+							'<td>' + rangeText(op.country, op.dc, op.approx) + '</td></tr>';
+					}).join('');
+					document.getElementById('operatorNote').innerHTML =
+						'Typical rate first, then the range across each network\'s sites in local currency. ' +
+						'SG rates are what operators report to LTA DataMall, incl. GST (via <a target="_blank" href="https://sgchargers.com/prices">sgchargers.com</a>, 21 Dec 2026). ' +
+						'MY rates are from operator apps and announcements (via <a target="_blank" href="https://www.misslobang.my/article/ev-charging-prices-malaysia">misslobang.my</a>, Oct–Nov 2026); ' +
+						'Gentari charges RM1.70 at highway and RM1.80 at battery-backed sites, and Tesla Superchargers are cheaper for Tesla owners. ' +
+						'Converted at SGD/MYR ' + myrPerSgd.toFixed(3) + '. Sorted by DC price. Always check the app before plugging in.';
+				}
+
+				function formatDuration(hours) {
+					var minutes = Math.round(hours * 60);
+					return minutes < 60 ? minutes + ' min' : Math.floor(minutes / 60) + ' h ' + (minutes % 60) + ' min';
+				}
+
+				function chargeTimeText(kwh, type, toPct) {
+					if (type === 'dc') {
+						return 'About ' + formatDuration(kwh / VEHICLE.avgDcKw) + ' on a fast DC charger (' + VEHICLE.name + ' peaks at ' + VEHICLE.maxDcKw +
+							' kW; chargers rated 50 kW or less will be slower)' + (toPct > 80 ? '. Charging slows sharply above 80%, so the last stretch takes longer.' : '.');
+					}
+					return 'About ' + formatDuration(kwh / VEHICLE.maxAcKw) + ' on an 11 kW or faster AC charger (the ' + VEHICLE.name + '\'s limit), or ' +
+						formatDuration(kwh / 7.4) + ' on a 7.4 kW one.';
+				}
+
+				function calculateCharge(event) {
+					if (event) event.preventDefault();
+
+					var battery = parseFloat(document.getElementById('batterySize').value);
+					var fromPct = parseFloat(document.getElementById('fromPct').value);
+					var toPct = parseFloat(document.getElementById('toPct').value);
+					var type = document.getElementById('chargerType').value;
+
+					if (isNaN(battery) || isNaN(fromPct) || isNaN(toPct)) {
+						alert('Please enter valid numbers');
+						return;
+					}
+
+					var kwh = Math.max(0, battery * (toPct - fromPct) / 100);
+					var sgCost = kwh * HEADLINE.SG[type];
+					var myCost = kwh * toSgd('MY', HEADLINE.MY[type]);
+					var typeName = type === 'dc' ? 'DC fast' : 'AC';
+
+					document.getElementById('resultValue').textContent = kwh.toFixed(1) + ' kWh';
+					if (kwh === 0) {
+						document.getElementById('resultDetails').innerHTML = 'Your target is at or below your current charge, so there\'s nothing to add.';
+					} else {
+						document.getElementById('resultDetails').innerHTML =
+							battery.toFixed(1) + ' kWh × (' + toPct + '% − ' + fromPct + '%) on ' + typeName + '<br />' +
+							flag('SG') + 'Singapore median: <strong>' + money(sgCost) + '</strong><br />' +
+							flag('MY') + 'Malaysia typical: <strong>' + money(myCost) + '</strong> (' + rm(kwh * HEADLINE.MY[type]) + ')<br />' +
+							(sgCost >= myCost
+								? 'Charging in Malaysia saves <strong>' + money(sgCost - myCost) + '</strong>'
+								: 'Charging in Singapore saves <strong>' + money(myCost - sgCost) + '</strong>') + '<br />' +
+							'<small style="color: #999;">' + chargeTimeText(kwh, type, toPct) + '</small>';
+					}
+
+					var rows = OPERATORS.filter(function(op) { return op[type]; }).map(function(op) {
+						return { name: op.name, country: op.country, price: op[type][1], approx: op.approx };
+					});
+					rows.sort(function(a, b) { return toSgd(a.country, a.price) - toSgd(b.country, b.price); });
+					// Home rates are for reference, so they go last rather than topping the list
+					rows.push({ name: 'Home (SP tariff)', country: 'SG', price: HEADLINE.SG.home, home: true });
+					rows.push({ name: 'Home (TNB tariff)', country: 'MY', price: HEADLINE.MY.home, home: true });
+
+					document.querySelector('#calcTable tbody').innerHTML = rows.map(function(row) {
+						var cost = kwh * toSgd(row.country, row.price);
+						return '<tr' + (row.home ? ' style="color: #999;"' : '') + '><td>' + flag(row.country) + row.name + '</td>' +
+							'<td>' + (row.approx ? '~' : '') + localPrice(row.country, row.price) + '</td>' +
+							'<td><strong>' + money(cost) + '</strong>' +
+							(row.country === 'MY' ? ' <small style="color: #999;">' + rm(kwh * row.price) + '</small>' : '') + '</td></tr>';
+					}).join('');
+
+					var resultDiv = document.getElementById('result');
+					resultDiv.style.display = 'block';
+					if (event) resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+				}
+
+				document.getElementById('chargeForm').addEventListener('reset', function() {
+					document.getElementById('result').style.display = 'none';
+				});
+
+				// ---- Price history ----
+
+				function steps(list) {
+					return list.map(function(entry) { return { date: entry[0], value: entry[1] }; });
+				}
+
+				// SP Group regulated household tariff incl. GST (7% in 2022, 8% in 2023, 9% from 2024), S$/kWh.
+				// Source: SP Group quarterly releases / SingStat M890991, compiled by rezeca.com.
+				var SG_HOME_TARIFF = steps([
+					['2022-01-01', 0.2722], ['2022-04-01', 0.2990], ['2022-07-01', 0.3228], ['2022-10-01', 0.3182],
+					['2023-01-01', 0.3127], ['2023-04-01', 0.2962], ['2023-07-01', 0.2996], ['2023-10-01', 0.3100],
+					['2024-01-01', 0.3258], ['2024-04-01', 0.3247], ['2024-07-01', 0.3257], ['2024-10-01', 0.3172],
+					['2025-01-01', 0.3065], ['2025-04-01', 0.3065], ['2025-07-01', 0.2994], ['2025-10-01', 0.3003],
+					['2026-01-01', 0.2911], ['2026-04-01', 0.2972], ['2026-07-01', 0.3478], ['2026-10-01', 0.3116]
+				]);
+
+				var HISTORY_START = '2022-01-03';
+				var HISTORY_SERIES = [
+					{ key: 'sgPublic', name: 'SG public median', color: '#2a78d6', currency: 'SGD', sparse: true,
+						readings: [
+							{ date: '2025-09-22', value: 0.66, note: 'HDB car parks, MOT reply' },
+							{ date: '2026-12-21', value: 0.70, note: 'all AC points, LTA DataMall' }
+						] },
+					{ key: 'sgHome', name: 'SG home tariff', color: '#8a5cd1', currency: 'SGD', steps: SG_HOME_TARIFF },
+					{ key: 'chargev', name: 'ChargEV DC', color: '#1baf7a', currency: 'MYR',
+						steps: steps([['2023-05-22', 1.20], ['2023-10-31', 1.60]]) },
+					{ key: 'gentari', name: 'Gentari DC', color: '#eb6834', currency: 'MYR',
+						steps: steps([['2024-07-02', 1.50], ['2025-03-17', 1.60]]) }
+				];
+
+				var PRICE_CHANGES = [
+					{ date: '2023-04-24', country: 'MY', text: 'Gentari raises per-kWh rates: 350 kW DC now RM1.70, 20–30 kW DC RM1.30.', url: 'https://www.malaymail.com/news/tech-gadgets/2023/04/24/gentari-hikes-kwh-charging-rates-for-ev-chargers-350kw-dc-now-costs-rm170-per-kwh/66196' },
+					{ date: '2023-05-22', country: 'MY', text: 'ChargEV moves more DC chargers from per-minute to per-kWh billing at RM1.20/kWh.', url: 'https://paultan.org/2023/05/22/chargev-ayer-keroh-obr-50-kw-and-starbucks-60-kw-dc-chargers-now-cost-rm1-20-per-kwh' },
+					{ date: '2023-10-31', country: 'MY', text: 'ChargEV DC goes to RM1.60/kWh for non-members (RM1.20 for members).', url: 'https://soyacincau.com/2023/10/31/chargev-berjaya-times-square-get-a-price-hike-dc-chargers-to-cost-rm1-60-per-kwh/' },
+					{ date: '2024-07-02', country: 'MY', text: 'Gentari switches its whole network to per-kWh: AC RM0.90–1.05, DC RM1.30 (≤30 kW) and RM1.50 (50–180 kW).', url: 'https://paultan.org/2024/07/02/gentari-switches-to-per-kwh-ev-charger-pricing-from-rm1-30-per-kwh-for-dc-90-sen-per-kwh-for-ac/' },
+					{ date: '2024-10-31', country: 'MY', text: 'ChargEV ends its RM788/yr plan (50% off); everyone now pays the RM1.60 DC rate.', url: 'https://evsifu.com/ev-charging/chargev-vs-gentari-vs-jomcharge-malaysia-2026/' },
+					{ date: '2025-03-17', country: 'MY', text: 'Gentari raises rates by up to 20 sen: AC RM1.00–1.15, DC RM1.60 (destination), RM1.70 (highway), RM1.80 (battery sites).', url: 'https://soyacincau.com/2025/03/17/gentari-ev-chargers-dc-ac-2025-price-revision-overstay-charges/' },
+					{ date: '2025-07-01', country: 'MY', text: 'TNB tariff restructure (RP4): home electricity is 44.43 sen/kWh before the monthly fuel surcharge (AFA).', url: 'https://www.misslobang.my/article/tnb-afa-surcharge-electricity-bill-september-2026' },
+					{ date: '2025-07-30', country: 'MY', text: 'JomCharge cuts Skudai R&R DC rates to start from RM1.20/kWh.', url: 'https://www.malaymail.com/news/tech-gadgets/2025/07/30/charging-up-at-skudai-rr-just-got-cheaper-with-jomcharges-new-rates-starts-from-rm120kwh/185643' },
+					{ date: '2025-09-22', country: 'SG', text: 'MOT: median public charging price is S$0.66/kWh in HDB car parks and S$0.74/kWh in private commercial car parks.', url: 'https://www.mot.gov.sg/news-resources/newsroom/written-reply-to-parliamentary-question-on-electric-vehicle-charging-rates-at-hdb-and-private-car-parks--and-impact-of-mandating-dual-operators/' },
+					{ date: '2026-01-31', country: 'MY', text: 'Gentari drops its 50%-off Power Pass for Go Starter (15% off) and Go Plus (30% off) plans.', url: 'https://evsifu.com/ev-charging/chargev-vs-gentari-vs-jomcharge-malaysia-2026/' },
+					{ date: '2026-03-03', country: 'MY', text: 'Tesla Superchargers open to non-Tesla cars in Malaysia at RM1.80/kWh.', url: 'https://evsifu.com/ev-charging/tesla-supercharger-open-network-malaysia-2026/' },
+					{ date: '2026-03-30', country: 'MY', text: 'Gentari adds an idle fee of RM0.40/min after a 15-minute grace period.', url: 'https://evsifu.com/ev-charging/chargev-vs-gentari-vs-jomcharge-malaysia-2026/' },
+					{ date: '2026-07-01', country: 'SG', text: 'SP household tariff jumps 17% to 34.78¢/kWh incl. GST (Jul–Sep), the highest since 2022.', url: 'https://www.rezeca.com/insights/singapore-electricity-tariff-rise-2026-solar-payback' },
+					{ date: '2026-07-15', country: 'MY', text: 'Gentari cuts DC at selected sites: eight Petronas 50–120 kW sites RM1.60 → RM1.40, three 24 kW sites RM1.50 → RM1.30.', url: 'https://soyacincau.com/2026/07/15/gentari-dc-charging-fee-price-cut-select-locations/' },
+					{ date: '2026-07-28', country: 'MY', text: 'Tesla destination (AC) charging is no longer free: RM0.88/kWh.', url: 'https://www.misslobang.my/article/ev-charging-prices-malaysia' },
+					{ date: '2026-08-01', country: 'MY', text: 'Gentari gives 15% off DC sessions started between midnight and 6:59am at selected sites.', url: 'https://www.misslobang.my/article/ev-charging-prices-malaysia' },
+					{ date: '2026-09-01', country: 'MY', text: 'ChargeSini cuts DC to RM1.19/kWh (up to 40 kW) and RM1.29/kWh (60–80 kW).', url: 'https://ringgitplus.com/en/blog/personal-finance-news/chargesinis-dc-rates-now-start-from-rm1-19.html' },
+					{ date: '2026-09-05', country: 'SG', text: 'SP Mobility moves its idle-fee hours to 10am–10pm daily (was 9am–11pm).', url: 'https://evolt.sg/operators/' },
+					{ date: '2026-10-01', country: 'SG', text: 'SP household tariff falls 10.4% to 31.16¢/kWh incl. GST (Oct–Dec).', url: 'https://www.rezeca.com/insights/singapore-electricity-tariff-rise-2026-solar-payback' },
+					{ date: '2026-12-21', country: 'SG', text: 'Median public rate across all LTA-registered points: S$0.70/kWh AC, S$0.80/kWh DC.', url: 'https://sgchargers.com/prices' }
+				];
+
+				function isoDay(date) {
+					return date.toISOString().slice(0, 10);
+				}
+
+				function addDays(dateString, days) {
+					var date = new Date(dateString + 'T00:00:00Z');
+					date.setUTCDate(date.getUTCDate() + days);
+					return isoDay(date);
+				}
+
+				function dayNumber(dateString) {
+					return Date.parse(dateString + 'T00:00:00Z') / 86400000;
+				}
+
+				// Value of the latest entry on or before `date`, from [{ date, value }] sorted ascending
+				function valueOn(entries, date) {
+					var value = null;
+					for (var i = 0; i < entries.length && entries[i].date <= date; i++) value = entries[i].value;
+					return value;
+				}
+
+				function readingOn(readings, date) {
+					var reading = null;
+					for (var i = 0; i < readings.length && readings[i].date <= date; i++) reading = readings[i];
+					return reading;
+				}
+
+				function renderChangeTable() {
+					document.querySelector('#changeTable tbody').innerHTML = PRICE_CHANGES.slice().reverse().map(function(change) {
+						return '<tr><td style="white-space: nowrap;">' + formatLongDate(change.date) + '</td>' +
+							'<td>' + flag(change.country) + change.text +
+							' <small><a target="_blank" href="' + change.url + '">source</a></small></td></tr>';
+					}).join('');
+				}
+
+				function loadHistory() {
+					fetch('https://api.frankfurter.dev/v1/' + addDays(HISTORY_START, -7) + '..?from=SGD&to=MYR')
+						.then(function(response) { return response.json(); })
+						.then(function(data) {
+							return Object.keys(data.rates).sort().map(function(date) {
+								return { date: date, value: data.rates[date].MYR };
+							});
+						})
+						.catch(function() { return []; })
+						.then(function(fx) {
+							var today = isoDay(new Date());
+							var dates = [];
+							for (var date = HISTORY_START; date <= today; date = addDays(date, 7)) dates.push(date);
+							if (dates[dates.length - 1] !== today) dates.push(today);
+
+							var rows = dates.map(function(date) {
+								var row = { date: date, myrPerSgd: valueOn(fx, date) || myrPerSgd };
+								HISTORY_SERIES.forEach(function(series) {
+									if (series.sparse) return;
+									var local = valueOn(series.steps, date);
+									row[series.key + 'Local'] = local;
+									row[series.key] = local == null ? null : series.currency === 'MYR' ? local / row.myrPerSgd : local;
+								});
+								return row;
+							});
+							renderHistoryChart(rows, fx.length > 0);
+						});
+				}
+
+				function renderHistoryChart(rows, historicalFx) {
+					var width = 600, height = 260;
+					var margin = { top: 12, right: 140, bottom: 28, left: 44 };
+					var plotWidth = width - margin.left - margin.right;
+					var plotHeight = height - margin.top - margin.bottom;
+
+					var values = [];
+					rows.forEach(function(row) {
+						HISTORY_SERIES.forEach(function(series) { if (row[series.key] != null) values.push(row[series.key]); });
+					});
+					HISTORY_SERIES.forEach(function(series) {
+						if (series.sparse) series.readings.forEach(function(r) { values.push(r.value); });
+					});
+					var step = 0.1;
+					var min = Math.floor((Math.min.apply(null, values) - 0.02) / step) * step;
+					var max = Math.ceil((Math.max.apply(null, values) + 0.02) / step) * step;
+
+					var day0 = dayNumber(rows[0].date), day1 = dayNumber(rows[rows.length - 1].date);
+					function x(date) { return margin.left + (dayNumber(date) - day0) / (day1 - day0) * plotWidth; }
+					function y(value) { return margin.top + (max - value) / (max - min) * plotHeight; }
+
+					var svg = '<svg viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="EV charging and electricity prices in Singapore and Malaysia since 2022, Singapore dollars per kWh">';
+					for (var tick = min; tick <= max + 1e-9; tick += step) {
+						svg += '<line class="grid" x1="' + margin.left + '" x2="' + (width - margin.right) + '" y1="' + y(tick) + '" y2="' + y(tick) + '" />' +
+							'<text class="axis-label" x="' + (margin.left - 8) + '" y="' + (y(tick) + 4) + '" text-anchor="end">' + tick.toFixed(2) + '</text>';
+					}
+					for (var year = parseInt(rows[0].date.slice(0, 4), 10) + 1; year + '-01-01' <= rows[rows.length - 1].date; year++) {
+						var yearX = x(year + '-01-01');
+						svg += '<line class="grid" x1="' + yearX + '" x2="' + yearX + '" y1="' + margin.top + '" y2="' + (margin.top + plotHeight) + '" />' +
+							'<text class="axis-label" x="' + yearX + '" y="' + (height - 8) + '" text-anchor="middle">' + year + '</text>';
+					}
+					svg += '<line class="crosshair" id="historyCrosshair" y1="' + margin.top + '" y2="' + (margin.top + plotHeight) + '" style="display: none;" />';
+
+					var endLabels = [];
+					HISTORY_SERIES.forEach(function(series) {
+						if (series.sparse) {
+							var points = series.readings.map(function(r) { return [x(r.date), y(r.value)]; });
+							svg += '<polyline fill="none" stroke="' + series.color + '" stroke-width="2" stroke-dasharray="4 4" points="' +
+								points.map(function(p) { return p.join(','); }).join(' ') + '" />';
+							points.forEach(function(p) {
+								svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="' + series.color + '" stroke="#fff" stroke-width="2" />';
+							});
+							var lastReading = series.readings[series.readings.length - 1];
+							endLabels.push({ y: y(lastReading.value), text: series.name + ' ' + lastReading.value.toFixed(2) });
+							return;
+						}
+						var segment = [];
+						function flush() {
+							if (segment.length) {
+								svg += '<polyline fill="none" stroke="' + series.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="' +
+									segment.map(function(p) { return p.join(','); }).join(' ') + '" />';
+							}
+							segment = [];
+						}
+						rows.forEach(function(row, i) {
+							if (row[series.key] == null) return flush();
+							// Hold the previous value until this point so price changes draw as steps
+							if (segment.length) segment.push([x(row.date), segment[segment.length - 1][1]]);
+							segment.push([x(row.date), y(row[series.key])]);
+						});
+						flush();
+						var last = rows[rows.length - 1][series.key];
+						if (last != null) endLabels.push({ y: y(last), text: series.name + ' ' + last.toFixed(2) });
+					});
+
+					endLabels.sort(function(a, b) { return a.y - b.y; });
+					for (var j = 1; j < endLabels.length; j++) {
+						endLabels[j].y = Math.max(endLabels[j].y, endLabels[j - 1].y + 14);
+					}
+					endLabels.forEach(function(label) {
+						svg += '<text class="end-label" x="' + (width - margin.right + 10) + '" y="' + (label.y + 4) + '">' + label.text + '</text>';
+					});
+
+					svg += '<rect id="historyHitArea" x="' + margin.left + '" y="' + margin.top + '" width="' + plotWidth + '" height="' + plotHeight + '" fill="transparent" />';
+					svg += '</svg>';
+
+					var chart = document.getElementById('historyChart');
+					chart.innerHTML = svg + '<div class="trend-tooltip" id="historyTooltip" style="display: none;"></div>';
+					document.getElementById('historyLegend').innerHTML = HISTORY_SERIES.map(function(series) {
+						return '<span><i' + (series.sparse ? ' class="dot"' : '') + ' style="background: ' + series.color + ';"></i>' + series.name + '</span>';
+					}).join('');
+
+					var tooltip = document.getElementById('historyTooltip');
+					var crosshair = document.getElementById('historyCrosshair');
+					var svgElement = chart.querySelector('svg');
+
+					function showAt(clientX) {
+						var box = svgElement.getBoundingClientRect();
+						var svgX = (clientX - box.left) * width / box.width;
+						var targetDay = day0 + (svgX - margin.left) / plotWidth * (day1 - day0);
+						var row = rows[0];
+						rows.forEach(function(candidate) {
+							if (Math.abs(dayNumber(candidate.date) - targetDay) < Math.abs(dayNumber(row.date) - targetDay)) row = candidate;
+						});
+
+						tooltip.innerHTML = '<strong>' + formatLongDate(row.date) + '</strong><br />' +
+							HISTORY_SERIES.map(function(series) {
+								var text;
+								if (series.sparse) {
+									var reading = readingOn(series.readings, row.date);
+									text = reading ? money(reading.value) + ' <small>(' + formatLongDate(reading.date) + ', ' + reading.note + ')</small>' : '–';
+								} else if (row[series.key] == null) {
+									text = '–';
+								} else {
+									text = money(row[series.key]) + (series.currency === 'MYR' ? ' <small>(' + rm(row[series.key + 'Local']) + ')</small>' : '');
+								}
+								return '<i style="background: ' + series.color + ';"></i>' + series.name + ': ' + text;
+							}).join('<br />') +
+							'<br /><small>SGD/MYR ' + row.myrPerSgd.toFixed(3) + (historicalFx ? '' : ' (today\'s rate)') + '</small>';
+						tooltip.style.display = 'block';
+						crosshair.setAttribute('x1', x(row.date));
+						crosshair.setAttribute('x2', x(row.date));
+						crosshair.style.display = '';
+
+						var scale = chart.clientWidth / width;
+						var left = x(row.date) * scale + 12;
+						if (left + tooltip.offsetWidth > chart.clientWidth) left = x(row.date) * scale - tooltip.offsetWidth - 12;
+						tooltip.style.left = Math.max(0, left) + 'px';
+					}
+
+					function hide() {
+						tooltip.style.display = 'none';
+						crosshair.style.display = 'none';
+					}
+
+					var hitArea = document.getElementById('historyHitArea');
+					hitArea.addEventListener('pointermove', function(e) { showAt(e.clientX); });
+					hitArea.addEventListener('click', function(e) { showAt(e.clientX); });
+					chart.addEventListener('pointerleave', hide);
+				}
+
+				// ---- Charger map ----
+
+				var MAP_VIEWS = {
+					sgJb: [[1.22, 103.6], [1.6, 104.05]],
+					peninsula: [[1.2, 99.6], [6.75, 104.5]]
+				};
+				var CHARGER_TYPES = [
+					{ key: 'dc', name: 'DC fast', color: '#eb6834', radius: 7 },
+					{ key: 'ac', name: 'AC', color: '#2a78d6', radius: 6 },
+					{ key: 'unknown', name: 'Type not mapped', color: '#999', radius: 5 }
+				];
+				// Chargers in Singapore, then a "split" marker element, then chargers in Peninsular Malaysia
+				var OVERPASS_QUERY = '[out:json][timeout:90];' +
+					'area["ISO3166-1"="SG"][admin_level=2]->.sg;' +
+					'area["ISO3166-1"="MY"][admin_level=2]->.my;' +
+					'nwr["amenity"="charging_station"](area.sg);out center tags;' +
+					'make split;out;' +
+					'nwr["amenity"="charging_station"](area.my)(1.2,99.5,6.8,104.7);out center tags;';
+				var OVERPASS_ENDPOINTS = [
+					'https://overpass-api.de/api/interpreter',
+					'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+				];
+				var CHARGER_CACHE_KEY = 'evChargers.v1';
+				var CHARGER_CACHE_HOURS = 24;
+
+				var chargerMap = L.map('chargerMap', { scrollWheelZoom: false });
+				L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+					maxZoom: 19,
+					attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+				}).addTo(chargerMap);
+				chargerMap.fitBounds(MAP_VIEWS.sgJb);
+
+				document.getElementById('viewSgJb').addEventListener('click', function(e) {
+					e.preventDefault();
+					chargerMap.fitBounds(MAP_VIEWS.sgJb);
+				});
+				document.getElementById('viewPeninsula').addEventListener('click', function(e) {
+					e.preventDefault();
+					chargerMap.fitBounds(MAP_VIEWS.peninsula);
+				});
+
+				function fetchOverpass(index) {
+					return fetch(OVERPASS_ENDPOINTS[index], {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+						body: 'data=' + encodeURIComponent(OVERPASS_QUERY)
+					})
+						.then(function(response) {
+							if (!response.ok) throw new Error('HTTP ' + response.status);
+							return response.json();
+						})
+						.catch(function(error) {
+							if (index + 1 < OVERPASS_ENDPOINTS.length) return fetchOverpass(index + 1);
+							throw error;
+						});
+				}
+
+				function parseChargers(elements) {
+					var chargers = [];
+					var country = 'SG';
+					elements.forEach(function(el) {
+						if (el.type === 'split') {
+							country = 'MY';
+							return;
+						}
+						var lat = el.lat != null ? el.lat : el.center && el.center.lat;
+						var lon = el.lon != null ? el.lon : el.center && el.center.lon;
+						if (lat == null || lon == null) return;
+						chargers.push({ id: el.type + '/' + el.id, country: country, lat: lat, lon: lon, tags: el.tags || {} });
+					});
+					return chargers;
+				}
+
+				function loadChargers() {
+					try {
+						var cached = JSON.parse(localStorage.getItem(CHARGER_CACHE_KEY));
+						if (cached && Date.now() - cached.savedAt < CHARGER_CACHE_HOURS * 3600000) {
+							return Promise.resolve(cached);
+						}
+					} catch (e) {}
+
+					return fetchOverpass(0).then(function(data) {
+						var result = { savedAt: Date.now(), chargers: parseChargers(data.elements) };
+						if (!result.chargers.length) throw new Error('no chargers');
+						try { localStorage.setItem(CHARGER_CACHE_KEY, JSON.stringify(result)); } catch (e) {}
+						return result;
+					});
+				}
+
+				var SOCKETS = [
+					{ tag: 'type2_combo', name: 'CCS2', dc: true },
+					{ tag: 'chademo', name: 'CHAdeMO', dc: true },
+					{ tag: 'gb_dc', name: 'GB/T DC', dc: true },
+					{ tag: 'type2', name: 'Type 2' },
+					{ tag: 'type2_cable', name: 'Type 2 (tethered)' }
+				];
+
+				function outputKw(text) {
+					var match = /([\d.]+)\s*(kw|w)?/i.exec(text || '');
+					if (!match) return null;
+					var value = parseFloat(match[1]);
+					return match[2] && match[2].toLowerCase() === 'w' ? value / 1000 : value;
+				}
+
+				function chargerType(tags) {
+					var hasAc = false, hasDc = false;
+					SOCKETS.forEach(function(socket) {
+						if (!tags['socket:' + socket.tag] || tags['socket:' + socket.tag] === 'no') return;
+						if (socket.dc) hasDc = true; else hasAc = true;
+					});
+					var output = outputKw(tags['charging_station:output']);
+					var label = [tags.name, tags.network, tags.brand].join(' ');
+					if (hasDc || (output && output >= 25) || /supercharger|\bDC\b/i.test(label)) return 'dc';
+					if (hasAc || (output && output < 25)) return 'ac';
+					return 'unknown';
+				}
+
+				function operatorLabel(tags) {
+					return tags.network || tags.brand || tags.operator || '';
+				}
+
+				function matchOperator(charger) {
+					var text = [charger.tags.operator, charger.tags.network, charger.tags.brand, charger.tags.name].join(' ');
+					for (var i = 0; i < OPERATORS.length; i++) {
+						if (OPERATORS[i].country === charger.country && OPERATORS[i].match.test(text)) return OPERATORS[i];
+					}
+					return null;
+				}
+
+				function popupHtml(charger, type) {
+					var tags = charger.tags;
+					var operator = operatorLabel(tags);
+					var title = tags['name:en'] || tags.name || operator || 'EV charger';
+					var lines = ['<strong>' + escapeHtml(title) + '</strong>'];
+					if (operator && operator !== title) lines.push(escapeHtml(operator));
+
+					var plugs = SOCKETS.filter(function(socket) {
+						return tags['socket:' + socket.tag] && tags['socket:' + socket.tag] !== 'no';
+					}).map(function(socket) {
+						var count = tags['socket:' + socket.tag];
+						var output = tags['socket:' + socket.tag + ':output'];
+						return socket.name + (/^\d+$/.test(count) ? ' ×' + count : '') + (output ? ' (' + output + ')' : '');
+					});
+					if (plugs.length) lines.push('Plugs: ' + escapeHtml(plugs.join(', ')));
+					else if (tags['charging_station:output']) lines.push('Output: ' + escapeHtml(tags['charging_station:output']));
+					if (tags.opening_hours) lines.push('Hours: ' + escapeHtml(tags.opening_hours));
+
+					var op = matchOperator(charger);
+					if (op) {
+						var prices = [];
+						if (type !== 'ac' && op.dc) prices.push('DC ' + localPrice(op.country, op.dc[1]));
+						if (type !== 'dc' && op.ac) prices.push('AC ' + localPrice(op.country, op.ac[1]));
+						if (prices.length) lines.push('Typical ' + op.name + ' rate: ' + prices.join(' · ') + '/kWh');
+					}
+
+					lines.push('<a target="_blank" href="https://waze.com/ul?ll=' + charger.lat + ',' + charger.lon + '&navigate=yes">Waze</a> · ' +
+						'<a target="_blank" href="https://www.google.com/maps/search/?api=1&query=' + charger.lat + ',' + charger.lon + '">Google Maps</a> · ' +
+						'<a target="_blank" href="https://www.openstreetmap.org/' + charger.id + '">OSM</a>');
+					return lines.join('<br />');
+				}
+
+				function renderChargers(result) {
+					var counts = { dc: 0, ac: 0, unknown: 0, SG: 0, MY: 0 };
+					var styles = {};
+					CHARGER_TYPES.forEach(function(type) { styles[type.key] = type; });
+
+					// Draw unknown first and DC last so the most useful markers sit on top
+					var typed = result.chargers.map(function(charger) { return { charger: charger, type: chargerType(charger.tags) }; });
+					var order = { unknown: 0, ac: 1, dc: 2 };
+					typed.sort(function(a, b) { return order[a.type] - order[b.type]; });
+
+					typed.forEach(function(item) {
+						var style = styles[item.type];
+						counts[item.type]++;
+						counts[item.charger.country]++;
+						L.circleMarker([item.charger.lat, item.charger.lon], {
+							radius: style.radius,
+							color: '#fff',
+							weight: 2,
+							fillColor: style.color,
+							fillOpacity: 0.9
+						}).bindPopup(popupHtml(item.charger, item.type)).addTo(chargerMap);
+					});
+
+					document.getElementById('mapLegend').innerHTML = CHARGER_TYPES.map(function(type) {
+						return '<span><i class="dot" style="background: ' + type.color + ';"></i>' + type.name + ' (' + counts[type.key] + ')</span>';
+					}).join('');
+					document.getElementById('mapStatus').textContent = counts.SG + ' chargers mapped in Singapore and ' + counts.MY +
+						' in Peninsular Malaysia · OpenStreetMap data as of ' + formatShortDate(result.savedAt) + '. Tap a marker for plugs, typical rate and directions.';
+				}
+
+				loadChargers()
+					.then(renderChargers)
+					.catch(function() {
+						document.getElementById('mapStatus').textContent = 'Charger locations are unavailable right now (the OpenStreetMap servers may be busy). Try reloading in a minute.';
+					});
+
+				// ---- Start ----
+
+				function renderPrices() {
+					renderBanner();
+					renderOperators();
+					if (document.getElementById('result').style.display === 'block') calculateCharge();
+				}
+
+				renderPrices();
+				renderChangeTable();
+				loadHistory();
+
+				fetch('https://open.er-api.com/v6/latest/SGD')
+					.then(function(response) { return response.json(); })
+					.then(function(fx) {
+						if (!fx.rates || !fx.rates.MYR) throw new Error('no rate');
+						myrPerSgd = fx.rates.MYR;
+						document.getElementById('fxInfo').textContent = 'SGD/MYR ' + myrPerSgd.toFixed(3) + ' (live) · SP tariff Oct–Dec 2026 · TNB is the base rate before the monthly AFA surcharge';
+						renderPrices();
+					})
+					.catch(function() {
+						document.getElementById('fxInfo').textContent = 'Live exchange rate unavailable · using SGD/MYR ' + FALLBACK_MYR_PER_SGD.toFixed(2);
+					});
+			</script>
+
+	</body>
+</html>
