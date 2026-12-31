@@ -1,19 +1,24 @@
-<!DOCTYPE HTML>
-<!--
-	Strata by HTML5 UP
-	html5up.net | @ajlkn
-	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
--->
-<html>
+<!DOCTYPE html>
+<html lang="en">
 
 <head>
 	<title>Poh Peng</title>
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
-	<!--[if lte IE 8]><script src="assets/js/ie/html5shiv.js"></script><![endif]-->
-	<link rel="stylesheet" href="assets/css/main.css" />
+	<meta name="description" content="Poh Peng, platform engineer in Singapore. Small web tools for trips to Johor Bahru and weekly practice." />
+	<script>
+		// Dark unless the visitor picked light (shared with the tool pages).
+		(function () {
+			var theme = 'dark';
+			try { if (localStorage.getItem('site-theme') === 'light') theme = 'light'; } catch (e) { }
+			document.documentElement.setAttribute('data-theme', theme);
+		})();
+	</script>
 	<link rel="shortcut icon" type="image/png" href="images/favicon.png" />
-	<!--[if lte IE 8]><link rel="stylesheet" href="assets/css/ie8.css" /><![endif]-->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+	<link rel="stylesheet" href="assets/css/home.css" />
 	<!-- Global site tag (gtag.js) - Google Analytics -->
 	<script async src="https://www.googletagmanager.com/gtag/js?id=UA-28457315-2"></script>
 	<script>
@@ -27,166 +32,163 @@
 
 <body id="top">
 
-	<!-- Header -->
-	<header id="header">
-		<div class="inner">
-			<a href="#" class="image avatar"><img src="images/avatar.png" alt="" /></a>
-			<h1><strong>I am Poh Peng</strong>, a platform engineer.<br />
-				Born in Singapore, working<br />
-				at <a href="https://kpler.com/">Kpler</a>.</h1>
+	<a class="skip" href="#tools">Skip to tools</a>
+
+	<header class="bar">
+		<div class="bar-inner">
+			<a class="brand" href="#top"><img src="images/avatar.png" alt="" width="28" height="28" />Poh Peng</a>
+			<div class="bar-right">
+				<nav aria-label="Sections">
+					<ul>
+						<li><a href="#tools">Tools</a></li>
+						<li><a href="#about">About</a></li>
+						<li><a href="#contact">Contact</a></li>
+					</ul>
+				</nav>
+				<button type="button" class="theme-toggle" id="themeToggle"></button>
+			</div>
 		</div>
 	</header>
 
-	<!-- Main -->
-	<div id="main">
-
-		<!-- One -->
-		<section id="one">
-			<header class="major">
-				<h2>My Story</h2>
-			</header>
-			<p>I grew up in a humble family, that prides in <strong>honesty</strong> and <strong>hardwork</strong>.
-				<strong>Technology stepped into my life </strong> when I first received my Windows 95 PC when I was 10 years
-				old.
-				I never looked back and started my tech journey, with my first step in getting a <strong>Diploma in Information
-					Technology in Singapore.</strong>
-			</p>
-
-			<p>Being an adventurous person growing up on the <strong>Little Red Dot (Singapore)</strong>, has made me hungry
-				for new and challenging experiences outside of my comfort zone.
-				I interned in multiple startups <strong>(Burpple, Peopeo Design, Epic Creations, Juven.co)</strong> across
-				different countries such as <strong>Singapore, Beijing(China), California(USA), Hong Kong(SAR China)</strong> to
-				get a better understanding of city cultures <strong>(life/work).</strong></p>
-
-			<p><strong>I love food, reading books and passionate in understanding Hong Kong's cantopop culture.</strong> </p>
-
-			<p> My past employers were <a target="_blank" href="https://www.tech.gov.sg/">Govtech Singapore</a> and <a
-					target="_blank" href="https://www.stashaway.sg/">StashAway Singapore</a> where I began my career as a
-				Devops/Platform Engineer</p>
-
-			<p>I am currently involved with developing platforms with HashiCorp's tools to improve developers' productivity at
-				<a target="_blank" href="https://kpler.com/"><strong>Kpler</strong></a>, a commodities data provider startup,
-				and is very much interested in Devops/Platform work.</p>
-
-			<p> You may read some of my writings at my medium page and rantings on Twitter</p>
-			<!-- <ul class="actions">
-							<li><a href="#" class="button">Learn More</a></li>
-						</ul> -->
+	<main>
+		<section class="hero">
+			<h1>Poh Peng</h1>
+			<p class="lede">Platform engineer in Singapore, working at Kpler. I build small web tools for trips across the Causeway and for things I practise every week.</p>
 		</section>
 
-		<!-- Two -->
-		<!-- 					<section id="two">
-						<h2>Recent Work</h2>
-						<div class="row">
-							<article class="12u$ 12u$(xsmall) work-item">
-								<a href="images/fulls/08.jpg" class="image fit thumb"><img src="images/thumbs/08.jpg" alt="" /></a>
-								<h3><a href="#">Sharrit</a></h3>
-								<p></p>
-							</article>
-							<article class="6u 12u$(xsmall) work-item">
-								<a href="images/fulls/07.png" class="image fit thumb"><img src="images/thumbs/07.png" alt="" /></a>
-								<h3><a href="https://aspiretool.herokuapp.com">Aspire Project Tool</a></h3>
-								<p>A Trello/Asana mashup for real-time project management</p>
-							</article>
-							<article class="6u 12u$(xsmall) work-item">
-								<a href="images/fulls/01.jpg" class="image fit thumb"><img src="images/thumbs/01.jpg" alt="" /></a>
-								<h3><a href="https://traversal.herokuapp.com">Traversal</a></h3>
-								<p>A packing list generator based on destination and dates of travel.</p>
-							</article>
-							<article class="6u$ 12u$(xsmall) work-item">
-								<a href="images/fulls/02.jpg" class="image fit thumb"><img src="images/thumbs/02.jpg" alt="" /></a>
-								<h3><a href="https://www.burpple.com/hawkerpedia">Hawkerpedia</a></h3>
-								<p>Marketing Microsite for Singapore's 50th Birthday celebration for Burpple.</p>
-							</article>
-						</div>
-							<ul class="actions">
-							<li><a href="#" class="button">Full Portfolio</a></li>
-						</ul>
-					</section> -->
+		<section id="tools" aria-labelledby="tools-title">
+			<h2 id="tools-title" class="visually-hidden">Tools</h2>
+			<div class="signs">
 
-		<!-- Three -->
-		<section id="three">
-			<h2>Tools</h2>
-			<p>Simple utilities I've created for everyday use.</p>
-			<div class="row">
-				<div class="12u$ 12u$(xsmall)">
-					<h3><a href="fuel-calculator.html">JB Malaysia Fuel Calculator</a></h3>
-					<p>Calculate how much petrol you need to top up to meet the 75% tank requirement for entering Johor Bahru,
-						Malaysia.</p>
-					<ul class="actions">
-						<li><a href="fuel-calculator.html" class="button">Open Calculator</a></li>
-					</ul>
+				<div class="sign sign-jb">
+					<div class="sign-inner">
+						<h3>
+							<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M5 11l1.6-4.5A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.5L19 11a2 2 0 0 1 2 2v4h-2v2h-3v-2H8v2H5v-2H3v-4a2 2 0 0 1 2-2zm2.1 0h9.8l-1.2-3.5a.7.7 0 0 0-.7-.5H9a.7.7 0 0 0-.7.5zM6.5 15a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm11 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>
+							Johor Bahru trips
+						</h3>
+						<a class="row" href="fuel-calculator.html">
+							<strong>Fuel top-up</strong>
+							<span>How much petrol to add to meet the 75% tank rule, with live JB and SG pump prices.</span>
+							<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M13.2 4.5 20.7 12l-7.5 7.5-1.8-1.8 4.4-4.4H3.5v-2.6h12.3l-4.4-4.4z"/></svg>
+						</a>
+						<a class="row" href="ev-charging.html">
+							<strong>EV charging prices</strong>
+							<span>Per-kWh rates in Singapore and Malaysia, how they changed since 2022, and a charger map.</span>
+							<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M13.2 4.5 20.7 12l-7.5 7.5-1.8-1.8 4.4-4.4H3.5v-2.6h12.3l-4.4-4.4z"/></svg>
+						</a>
+						<a class="row" href="jb-cinema.html">
+							<strong>Cinema showtimes</strong>
+							<span>Every GSC and TGV session in JB, nearest to Woodlands or the 2nd Link first.</span>
+							<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M13.2 4.5 20.7 12l-7.5 7.5-1.8-1.8 4.4-4.4H3.5v-2.6h12.3l-4.4-4.4z"/></svg>
+						</a>
+					</div>
 				</div>
-				<div class="12u$ 12u$(xsmall)">
-					<h3><a href="ev-charging.html">SG vs MY EV Charging Prices</a></h3>
-					<p>Compare public EV charging rates per kWh in Singapore and Malaysia, see how prices have changed since 2022, and find chargers on a map.</p>
-					<ul class="actions">
-						<li><a href="ev-charging.html" class="button">Open Comparison</a></li>
-					</ul>
+
+				<div class="sign sign-practice">
+					<div class="sign-inner">
+						<h3>
+							<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 4a8 8 0 0 1 7.7 5.8l1.8-.9V14h-5l2-1.1A6 6 0 1 0 12 18a6 6 0 0 0 4.6-2.1l1.6 1.3A8 8 0 1 1 12 4z"/></svg>
+							Practice and routine
+						</h3>
+						<a class="row" href="verb-drill.html">
+							<strong>Japanese verb drill</strong>
+							<span>Sort verbs by group and practise conjugations. Verbs you miss come back more often.</span>
+							<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M13.2 4.5 20.7 12l-7.5 7.5-1.8-1.8 4.4-4.4H3.5v-2.6h12.3l-4.4-4.4z"/></svg>
+						</a>
+						<a class="row" href="workout-whatsapp.html">
+							<strong>Workout message</strong>
+							<span>Log a session's date, duration and exercises, then send it to your trainer on WhatsApp.</span>
+							<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M13.2 4.5 20.7 12l-7.5 7.5-1.8-1.8 4.4-4.4H3.5v-2.6h12.3l-4.4-4.4z"/></svg>
+						</a>
+					</div>
 				</div>
-				<div class="12u$ 12u$(xsmall)">
-					<h3><a href="workout-whatsapp.html">Workout WhatsApp Generator</a></h3>
-					<p>Generate a workout update with date, time, duration, and exercise log, then open it directly in WhatsApp for your trainer.</p>
-					<ul class="actions">
-						<li><a href="workout-whatsapp.html" class="button">Open Generator</a></li>
-					</ul>
-				</div>
-				<div class="12u$ 12u$(xsmall)">
-					<h3><a href="jb-cinema.html">JB Cinema Showtimes</a></h3>
-					<p>Pick a movie and see every GSC and TGV showtime in Johor Bahru, sorted by driving distance from Woodlands or the 2nd Link.</p>
-					<ul class="actions">
-						<li><a href="jb-cinema.html" class="button">Open Showtimes</a></li>
-					</ul>
-				</div>
-				<div class="12u$ 12u$(xsmall)">
-					<h3><a href="verb-drill.html">Japanese Verb Drill</a></h3>
-					<p>Sort verbs into godan, ichidan or irregular, practise conjugations, and review a cheat chart. Missed verbs come back more often.</p>
-					<ul class="actions">
-						<li><a href="verb-drill.html" class="button">Open Drill</a></li>
-					</ul>
-				</div>
+
 			</div>
 		</section>
 
-		<!-- Four -->
-		<section id="four">
-			<h2>Get In Touch</h2>
-			<p>Reach out to me for my cover letter at <a href="mailto:wangpp1@gmail.com?Subject=Regarding"
-					target="_top">wangpp1@gmail.com</a></p>
+		<section id="about" aria-labelledby="about-title">
+			<h2 id="about-title">About</h2>
+			<div class="about-grid">
+				<div class="story">
+					<p>I grew up in a humble family that prides itself on honesty and hard work. Technology came into my life when I got a Windows 95 PC at ten, and I never looked back. My first step was a Diploma in Information Technology in Singapore.</p>
+					<p>Growing up on the Little Red Dot made me hungry for experiences outside my comfort zone. I interned at startups in Singapore, Beijing, California and Hong Kong to understand how each city lives and works.</p>
+					<p>I began my career in DevOps and platform engineering at <a href="https://www.tech.gov.sg/">GovTech Singapore</a> and <a href="https://www.stashaway.sg/">StashAway</a>. At <a href="https://kpler.com/">Kpler</a>, a commodities data company, I build platforms with HashiCorp's tools to make developers more productive.</p>
+					<p>Away from work I like food, books and Hong Kong cantopop. I write on <a href="https://wangpp.medium.com/">Medium</a> and post on <a href="https://twitter.com/pohpengone">Twitter</a>.</p>
+				</div>
+				<dl class="facts">
+					<div>
+						<dt>Now</dt>
+						<dd><a href="https://kpler.com/">Kpler</a>, platform engineering</dd>
+					</div>
+					<div>
+						<dt>Before</dt>
+						<dd>StashAway<br />GovTech Singapore<br />SPH</dd>
+					</div>
+					<div>
+						<dt>Internships</dt>
+						<dd>Burpple, Epic Creations</dd>
+					</div>
+				</dl>
+			</div>
 		</section>
 
-		<!-- Footer -->
-		<footer id="footer">
-			<div class="inner">
-				<ul class="icons">
-					<li><a target="_blank" href="https://twitter.com/pohpengone" class="icon fa-twitter"><span
-								class="label">Twitter</span></a></li>
-					<li><a target="_blank" href="https://github.com/thepoppingone" class="icon fa-github"><span
-								class="label">Github</span></a></li>
-					<li><a target="_blank" href="https://500px.com/wangpp1" class="icon fa-500px"><span
-								class="label">Dribbble</span></a></li>
-					<li><a target="_blank" href="https://instagram.com/thePoppingOne" class="icon fa-instagram"><span
-								class="label">Email</span></a></li>
-					<li><a target="_blank" href="https://sg.linkedin.com/in/pohpeng" class="icon fa-linkedin"><span
-								class="label">LinkedIn</span></a>
-					<li><a target="_blank" href="https://wangpp.medium.com/" class="fa-brands fa-medium"><span
-								class="label">Medium</span></a>
-					</li>
-				</ul>
-				<ul class="copyright">
-					<li>&copy; thepoppingone</li>
-					<li>Design: <a href="http://html5up.net">HTML5 UP</a></li>
-				</ul>
-			</div>
-		</footer>
+		<section id="contact" aria-labelledby="contact-title">
+			<h2 id="contact-title">Contact</h2>
+			<p>For my CV or a cover letter, email <a href="mailto:wangpp1@gmail.com?subject=Regarding">wangpp1@gmail.com</a>.</p>
+			<ul class="elsewhere">
+				<li><a href="https://github.com/thepoppingone">GitHub</a></li>
+				<li><a href="https://sg.linkedin.com/in/pohpeng">LinkedIn</a></li>
+				<li><a href="https://wangpp.medium.com/">Medium</a></li>
+				<li><a href="https://twitter.com/pohpengone">Twitter</a></li>
+				<li><a href="https://instagram.com/thePoppingOne">Instagram</a></li>
+				<li><a href="https://500px.com/wangpp1">500px</a></li>
+			</ul>
+		</section>
+	</main>
 
-		<!-- Scripts -->
-		<script src="assets/js/jquery.min.js"></script>
-		<script src="assets/js/jquery.poptrox.min.js"></script>
-		<script src="assets/js/skel.min.js"></script>
-		<script src="assets/js/util.js"></script>
-		<!--[if lte IE 8]><script src="assets/js/ie/respond.min.js"></script><![endif]-->
-		<script src="assets/js/main.js"></script>
+	<footer class="foot">
+		<p>&copy; thepoppingone</p>
+	</footer>
+
+	<script>
+		// Theme button: dark by default, remembers light.
+		(function () {
+			var button = document.getElementById('themeToggle');
+			var SUN = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>';
+			var MOON = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+			function render() {
+				var light = document.documentElement.getAttribute('data-theme') === 'light';
+				button.innerHTML = light ? MOON : SUN;
+				button.setAttribute('aria-label', light ? 'Use dark theme' : 'Use light theme');
+			}
+			button.addEventListener('click', function () {
+				var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+				document.documentElement.setAttribute('data-theme', next);
+				try { next === 'light' ? localStorage.setItem('site-theme', 'light') : localStorage.removeItem('site-theme'); } catch (e) { }
+				render();
+			});
+			render();
+		})();
+
+		// Mark the section in view in the top bar.
+		(function () {
+			var links = document.querySelectorAll('.bar nav a');
+			if (!('IntersectionObserver' in window)) return;
+			var byId = {};
+			links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+			var observer = new IntersectionObserver(function (entries) {
+				entries.forEach(function (entry) {
+					if (!entry.isIntersecting) return;
+					links.forEach(function (a) { a.removeAttribute('aria-current'); });
+					byId[entry.target.id].setAttribute('aria-current', 'location');
+				});
+			}, { rootMargin: '-45% 0px -50% 0px' });
+			Object.keys(byId).forEach(function (id) {
+				var section = document.getElementById(id);
+				if (section) observer.observe(section);
+			});
+		})();
+	</script>
 
 </body>
 

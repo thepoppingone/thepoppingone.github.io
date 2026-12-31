@@ -1,0 +1,123 @@
+/* Shared top bar for tool pages (built by assets/js/site-nav.js).
+   Selectors are scoped under .site-bar and reset the Strata theme's
+   global link, list and button styles. */
+
+:root { --site-bar-h: 52px; }
+
+html { scroll-padding-top: calc(var(--site-bar-h) + 12px); }
+body { padding-top: var(--site-bar-h); }
+
+.site-bar {
+	position: fixed; top: 0; left: 0; right: 0; z-index: 2000;
+	height: var(--site-bar-h);
+	background: #fff;
+	border-bottom: 1px solid #d3dcda;
+	font-family: "Overpass", "Helvetica Neue", Arial, sans-serif;
+	font-size: 15px; line-height: 1.3; letter-spacing: 0; text-align: left;
+	color: #18282c;
+}
+.site-bar * { box-sizing: border-box; font-family: inherit; }
+.site-bar ul { margin: 0; padding: 0; list-style: none; }
+.site-bar li { margin: 0; padding: 0; border: 0; }
+.site-bar a { border-bottom: 0; text-decoration: none; color: inherit; }
+.site-bar a:focus-visible, .site-bar button:focus-visible { outline: 3px solid #f5c518; outline-offset: 2px; border-radius: 4px; }
+
+.site-bar-inner {
+	height: 100%; max-width: 1280px; margin: 0 auto; padding: 0 16px;
+	display: flex; align-items: center; gap: 20px;
+}
+
+.site-home { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; white-space: nowrap; }
+.site-home img { border-radius: 50%; display: block; }
+
+.site-toggle {
+	all: unset;
+	display: none; align-items: center; gap: 2px;
+	margin-left: auto; padding: 6px 8px 6px 12px;
+	border: 1.5px solid #d3dcda; border-radius: 8px;
+	font-weight: 600; font-size: 15px; cursor: pointer; color: #18282c;
+}
+.site-theme {
+	all: unset;
+	display: grid; place-items: center; flex-shrink: 0;
+	width: 34px; height: 34px;
+	border: 1.5px solid #d3dcda; border-radius: 8px;
+	color: #18282c; cursor: pointer;
+}
+.site-theme:hover { background: rgba(24, 40, 44, 0.06); }
+#site-tools { margin-right: auto; }
+.site-toggle svg { transition: transform 0.15s ease; }
+.site-bar.is-open .site-toggle svg { transform: rotate(180deg); }
+
+#site-tools > ul { display: flex; gap: 18px; }
+.site-group { display: flex; align-items: center; gap: 2px; }
+.site-group::before {
+	content: ""; width: 4px; height: 18px; margin-right: 6px;
+	border-radius: 2px; background: var(--g);
+}
+.site-group > ul { display: flex; gap: 2px; }
+.site-group-name {
+	position: absolute; width: 1px; height: 1px; overflow: hidden;
+	clip: rect(0 0 0 0); white-space: nowrap;
+}
+.site-group a {
+	display: block; padding: 6px 10px; border-radius: 6px;
+	color: #56676b; font-weight: 600; white-space: nowrap;
+}
+.site-group a:hover { color: #18282c; background: rgba(24, 40, 44, 0.06); }
+.site-group a[aria-current] { color: #fff; background: var(--g); }
+
+/* Narrow: the tool list becomes a menu under the bar. */
+@media (max-width: 900px) {
+	.site-toggle { display: inline-flex; }
+	#site-tools { margin-right: 0; }
+	#site-tools {
+		display: none;
+		position: absolute; top: var(--site-bar-h); left: 0; right: 0;
+		background: #fff; border-bottom: 1px solid #d3dcda;
+		box-shadow: 0 12px 24px -12px rgba(24, 40, 44, 0.25);
+		padding: 8px 16px 16px;
+		max-height: calc(100vh - var(--site-bar-h)); overflow-y: auto;
+	}
+	.site-bar.is-open #site-tools { display: block; }
+	#site-tools > ul { display: block; }
+	.site-group { display: block; padding-top: 14px; }
+	.site-group::before { display: none; }
+	.site-group-name {
+		position: static; width: auto; height: auto; overflow: visible; clip: auto;
+		display: block; padding: 4px 0 6px;
+		font-size: 13px; font-weight: 800; color: var(--g);
+	}
+	.site-group > ul { display: grid; gap: 4px; }
+	.site-group a { padding: 12px 14px; font-size: 17px; color: #18282c; background: #f2f5f4; border-left: 4px solid var(--g); border-radius: 6px; }
+}
+
+/* Dark theme (the default; html[data-theme="light"] opts out) */
+html:not([data-theme="light"]) .site-bar { background: #0f1a1c; border-bottom-color: #263a3d; color: #e4ecea; }
+html:not([data-theme="light"]) .site-toggle,
+html:not([data-theme="light"]) .site-theme { color: #e4ecea; border-color: #263a3d; }
+html:not([data-theme="light"]) .site-group a { color: #98aba8; }
+html:not([data-theme="light"]) .site-group a:hover { color: #e4ecea; background: rgba(255, 255, 255, 0.07); }
+html:not([data-theme="light"]) .site-group a[aria-current] { color: #fff; }
+html:not([data-theme="light"]) #site-tools { background: #0f1a1c; border-bottom-color: #263a3d; }
+@media (max-width: 900px) {
+	html:not([data-theme="light"]) .site-group a { color: #e4ecea; background: #172426; }
+	html:not([data-theme="light"]) .site-group-name { color: #98aba8; }
+}
+
+/* Verb drill has no Strata header: give its title some room. */
+.site-bar + .wrap { margin-top: 16px; }
+
+/* Strata pages: start the fixed sidebar below the bar on desktop,
+   and shrink the photo header on smaller screens so the tool comes first. */
+@media (min-width: 981px) {
+	#header { top: var(--site-bar-h); height: calc(100% - var(--site-bar-h)); }
+}
+@media (max-width: 980px) {
+	#header { padding: 1.25em 1.5em !important; text-align: left; }
+	#header .avatar { display: none; }
+	#header h1 { font-size: 1.15em !important; margin: 0; }
+	#header h1 br { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { .site-toggle svg { transition: none; } }

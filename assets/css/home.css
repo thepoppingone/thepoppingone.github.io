@@ -1,0 +1,182 @@
+/* Homepage. Wayfinding idea: tools are grouped on road-sign panels
+   (green = trips to Johor Bahru, blue = weekly practice), set in Overpass,
+   a Highway Gothic descendant. Everything else stays plain. */
+
+:root {
+	/* Dark is the default; light is opt-in via the bar's theme button. */
+	--ink: #e4ecea;
+	--muted: #98aba8;
+	--paper: #0f1a1c;
+	--line: #263a3d;
+	--link: #6fd3ab;
+	--hover: rgba(255, 255, 255, 0.07);
+	--bar-bg: rgba(15, 26, 28, 0.88);
+	--jb: #0e6a4c;
+	--practice: #1c4d8c;
+	--focus: #f5c518;
+	--bar-h: 56px;
+	--font: "Overpass", "Helvetica Neue", Arial, sans-serif;
+	color-scheme: dark;
+}
+:root[data-theme="light"] {
+	--ink: #18282c;
+	--muted: #56676b;
+	--paper: #f2f5f4;
+	--line: #d3dcda;
+	--link: #0e6a4c;
+	--hover: rgba(24, 40, 44, 0.06);
+	--bar-bg: rgba(242, 245, 244, 0.92);
+	color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--bar-h) + 16px); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+	margin: 0;
+	background: var(--paper);
+	color: var(--ink);
+	font-family: var(--font);
+	font-size: 17px;
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+.visually-hidden {
+	position: absolute; width: 1px; height: 1px; overflow: hidden;
+	clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+.skip {
+	position: absolute; left: 12px; top: -48px; z-index: 20;
+	background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 6px;
+}
+.skip:focus { top: 10px; }
+
+/* Top bar */
+
+.bar {
+	position: sticky; top: 0; z-index: 10;
+	background: var(--bar-bg);
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+	border-bottom: 1px solid var(--line);
+}
+.bar-inner {
+	max-width: 1080px; height: var(--bar-h); margin: 0 auto; padding: 0 24px;
+	display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand {
+	display: flex; align-items: center; gap: 10px;
+	color: var(--ink); font-weight: 800; text-decoration: none; font-size: 1.05rem;
+}
+.brand img { border-radius: 50%; }
+.bar-right { display: flex; align-items: center; gap: 8px; }
+.bar ul { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.theme-toggle {
+	display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+	background: none; border: 1.5px solid var(--line); border-radius: 8px;
+	color: var(--ink); cursor: pointer;
+}
+.theme-toggle:hover { background: var(--hover); }
+.bar nav a {
+	display: block; padding: 6px 12px; border-radius: 6px;
+	color: var(--muted); font-weight: 600; text-decoration: none;
+}
+.bar nav a:hover { color: var(--ink); background: var(--hover); }
+.bar nav a[aria-current] { color: var(--ink); box-shadow: inset 0 -3px 0 var(--ink); border-radius: 0; }
+
+/* Layout */
+
+main, .foot { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+main > section { padding: 56px 0 0; }
+
+.hero { padding-top: 64px; }
+.hero h1 {
+	margin: 0;
+	font-size: clamp(2.75rem, 7vw, 4.75rem);
+	font-weight: 800; line-height: 1; letter-spacing: -0.025em;
+}
+.lede { max-width: 34em; margin: 18px 0 0; font-size: 1.25rem; line-height: 1.5; color: var(--muted); }
+
+h2 { margin: 0 0 20px; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.01em; }
+
+/* Signs */
+
+#tools { padding-top: 40px; }
+.signs { display: grid; gap: 20px; grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 880px) { .signs { grid-template-columns: 1.15fr 1fr; } }
+
+.sign { --g: var(--jb); background: var(--g); color: #fff; border-radius: 16px; padding: 7px; }
+.sign-practice { --g: var(--practice); }
+.sign-inner { border: 2px solid rgba(255, 255, 255, 0.92); border-radius: 10px; overflow: hidden; }
+
+.sign h3 {
+	display: flex; align-items: center; gap: 10px;
+	margin: 0; padding: 16px 20px 14px;
+	font-size: 1.15rem; font-weight: 800; letter-spacing: 0.005em;
+}
+
+.row {
+	display: grid; grid-template-columns: 1fr 28px; column-gap: 16px;
+	padding: 16px 20px 18px;
+	border-top: 1px solid rgba(255, 255, 255, 0.3);
+	color: #fff; text-decoration: none;
+}
+.row strong { font-size: 1.4rem; font-weight: 800; line-height: 1.2; }
+.row span { grid-column: 1; margin-top: 4px; font-size: 0.95rem; line-height: 1.45; color: rgba(255, 255, 255, 0.86); }
+.row .arrow { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 28px; height: 28px; transition: transform 0.15s ease; }
+.row:hover { background: rgba(255, 255, 255, 0.09); }
+.row:hover .arrow { transform: translateX(3px); }
+.row:focus-visible { outline: 3px solid var(--focus); outline-offset: -5px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .row .arrow { transition: none; } }
+
+/* About */
+
+.about-grid { display: grid; gap: 32px; }
+@media (min-width: 880px) { .about-grid { grid-template-columns: minmax(0, 36em) 1fr; gap: 64px; } }
+.story p { margin: 0 0 1em; }
+.facts { margin: 0; display: grid; gap: 18px; align-content: start; }
+.facts div { border-top: 3px solid var(--ink); padding-top: 8px; }
+.facts dt { font-size: 0.9rem; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-weight: 600; }
+
+/* Contact */
+
+#contact p { margin: 0 0 16px; }
+.elsewhere { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.elsewhere a {
+	display: block; padding: 6px 14px;
+	border: 1.5px solid var(--line); border-radius: 999px;
+	color: var(--ink); font-weight: 600; text-decoration: none;
+}
+.elsewhere a:hover { border-color: var(--ink); }
+
+.foot { padding-top: 64px; padding-bottom: 40px; color: var(--muted); font-size: 0.9rem; }
+.foot p { margin: 0; }
+
+/* Small screens */
+
+@media (max-width: 560px) {
+	body { font-size: 16px; }
+	.bar-inner { padding: 0 12px 0 16px; }
+	.brand img { display: none; }
+	.bar nav a { padding: 6px 7px; }
+	.bar-right { gap: 4px; }
+	main, .foot { padding: 0 16px; }
+	.hero { padding-top: 36px; }
+	.lede { font-size: 1.1rem; }
+	main > section { padding-top: 44px; }
+	#tools { padding-top: 28px; }
+	.sign { border-radius: 14px; padding: 5px; }
+	.sign h3 { padding: 14px 16px 12px; }
+	.row { padding: 14px 16px 16px; column-gap: 10px; grid-template-columns: 1fr 22px; }
+	.row strong { font-size: 1.22rem; }
+	.row .arrow { width: 22px; height: 22px; }
+}

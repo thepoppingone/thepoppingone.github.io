@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>(function(){var t='dark';try{if(localStorage.getItem('site-theme')==='light')t='light';}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Japanese Verb Drill</title>
 <link rel="shortcut icon" type="image/png" href="images/favicon.png"/>
@@ -156,10 +157,14 @@ td.end small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
 .empty{padding:20px 16px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:15px;text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;800&display=swap">
+<link rel="stylesheet" href="assets/css/site-nav.css" />
+<script src="assets/js/site-nav.js" defer></script>
 </head>
 <body>
 <div class="wrap">
-  <a class="home" href="index.html">&larr; Home</a>
   <header class="top">
     <div class="brand"><h1>Verb Drill</h1><span class="brand-jp" lang="ja">動詞ドリル</span></div>
     <div class="score" id="score" aria-live="polite"></div>

@@ -1,0 +1,86 @@
+/* Dark theme for the Strata tool pages (fuel, EV, cinema, workout).
+   Dark is the default; html[data-theme="light"] falls back to Strata's own light look.
+   Colours match the homepage: paper #0f1a1c, ink #e4ecea, muted #98aba8, line #263a3d. */
+
+html:not([data-theme="light"]) { color-scheme: dark; }
+
+html:not([data-theme="light"]) body { background: #0f1a1c; }
+html:not([data-theme="light"]) body,
+html:not([data-theme="light"]) input,
+html:not([data-theme="light"]) select,
+html:not([data-theme="light"]) textarea { color: #a9bab7; }
+
+html:not([data-theme="light"]) strong,
+html:not([data-theme="light"]) b,
+html:not([data-theme="light"]) h1, html:not([data-theme="light"]) h2, html:not([data-theme="light"]) h3,
+html:not([data-theme="light"]) h4, html:not([data-theme="light"]) h5, html:not([data-theme="light"]) h6,
+html:not([data-theme="light"]) label,
+html:not([data-theme="light"]) table th { color: #e4ecea; }
+/* The photo sidebar keeps its own white-on-photo text. */
+html:not([data-theme="light"]) #header strong { color: #fff; }
+
+html:not([data-theme="light"]) hr,
+html:not([data-theme="light"]) blockquote,
+html:not([data-theme="light"]) .box,
+html:not([data-theme="light"]) ul.alt li,
+html:not([data-theme="light"]) table tbody tr,
+html:not([data-theme="light"]) table thead,
+html:not([data-theme="light"]) table tfoot,
+html:not([data-theme="light"]) table.alt tbody tr td,
+html:not([data-theme="light"]) #main > section { border-color: #263a3d; }
+
+html:not([data-theme="light"]) table tbody tr:nth-child(2n + 1) { background-color: #142124; }
+html:not([data-theme="light"]) code { background: #172426; border-color: #263a3d; }
+
+html:not([data-theme="light"]) input[type="text"],
+html:not([data-theme="light"]) input[type="password"],
+html:not([data-theme="light"]) input[type="email"],
+html:not([data-theme="light"]) input[type="number"],
+html:not([data-theme="light"]) input[type="date"],
+html:not([data-theme="light"]) input[type="time"],
+html:not([data-theme="light"]) select,
+html:not([data-theme="light"]) textarea {
+	background: #172426; color: #e4ecea; border-color: #263a3d;
+}
+/* Strata leaves these with browser borders; match the other fields. */
+html:not([data-theme="light"]) input[type="number"],
+html:not([data-theme="light"]) input[type="date"],
+html:not([data-theme="light"]) input[type="time"] {
+	border-style: solid; border-width: 2px; border-radius: 0.35em;
+	height: 2.75em; padding: 0 0.75em;
+}
+html:not([data-theme="light"]) select option { background: #172426; color: #e4ecea; }
+html:not([data-theme="light"]) input[type="checkbox"] + label:before,
+html:not([data-theme="light"]) input[type="radio"] + label:before { background: #172426; }
+html:not([data-theme="light"]) input[type="checkbox"]:checked + label:before,
+html:not([data-theme="light"]) input[type="radio"]:checked + label:before { background: #49bf9d; border-color: #49bf9d; color: #0f1a1c; }
+
+html:not([data-theme="light"]) input[type="submit"],
+html:not([data-theme="light"]) input[type="reset"],
+html:not([data-theme="light"]) input[type="button"],
+html:not([data-theme="light"]) .button { border-color: #2f4548; color: #e4ecea !important; }
+html:not([data-theme="light"]) input[type="submit"]:hover,
+html:not([data-theme="light"]) input[type="reset"]:hover,
+html:not([data-theme="light"]) input[type="button"]:hover,
+html:not([data-theme="light"]) .button:hover { border-color: #49bf9d; }
+html:not([data-theme="light"]) .button:disabled,
+html:not([data-theme="light"]) .button.disabled { background-color: #1a2729 !important; border-color: #1a2729 !important; color: #5f7471 !important; }
+
+/* Page-specific pieces with hard-coded light colours */
+html:not([data-theme="light"]) .trend-chart .grid { stroke: #263a3d; }
+html:not([data-theme="light"]) .trend-chart .end-label { fill: #c9d6d3; }
+html:not([data-theme="light"]) .trend-chart .crosshair { stroke: #3d5457; }
+html:not([data-theme="light"]) .trend-chart circle { stroke: #0f1a1c; }
+html:not([data-theme="light"]) .trend-legend { color: #c9d6d3; }
+html:not([data-theme="light"]) .trend-tooltip { background: #172426; border-color: #2f4548; color: #c9d6d3; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); }
+
+html:not([data-theme="light"]) #chargerMap { border-color: #263a3d; }
+html:not([data-theme="light"]) #chargerMap .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
+
+html:not([data-theme="light"]) .chip.past { border-color: #2f4548; color: #5f7471; }
+html:not([data-theme="light"]) .movie-list a { border-bottom-color: #263a3d; }
+html:not([data-theme="light"]) .movie-list img { background: #172426; }
+html:not([data-theme="light"]) .movie-list .synopsis,
+html:not([data-theme="light"]) #movieSynopsis { color: #8fa3a0; }
+
+html:not([data-theme="light"]) .picker-box { border-color: #263a3d; }
